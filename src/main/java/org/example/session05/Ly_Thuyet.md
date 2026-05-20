@@ -1,53 +1,20 @@
-### 1. REST yêu cầu dùng danh từ (số nhiều) cho đường dẫn (URL), không dùng động từ. Đúng hay sai?
 
-**Trả lời:** Đúng.
+### Thiết kế RESTful API cho quản lý Sách và Thẻ mượn
 
-**Ví dụ đúng:**
-- GET /api/students
-- POST /api/students/5
+| STT | Chức năng                                      | Method | URL                              | Query params (nếu có)              | Status thành công | Status lỗi       |
+|-----|------------------------------------------------|--------|----------------------------------|------------------------------------|-------------------|------------------|
+| 1   | Lấy danh sách sách (phân trang + lọc)         | GET    | `/books`                         | `?page=0&size=10&author=...`       | 200 OK            | 400 Bad Request  |
+| 2   | Lấy thông tin chi tiết một sách                | GET    | `/books/{id}`                    | -                                  | 200 OK            | 404 Not Found    |
+| 3   | Thêm sách mới                                  | POST   | `/books`                         | -                                  | 201 Created       | 400 Bad Request  |
+| 4   | Cập nhật thông tin sách                        | PUT    | `/books/{id}`                    | -                                  | 200 OK            | 404 Not Found    |
+| 5   | Cập nhật số lượng sách (chỉ 1 trường)         | PATCH  | `/books/{id}`                    | -                                  | 200 OK            | 404 Not Found    |
+| 6   | Xóa sách                                       | DELETE | `/books/{id}`                    | -                                  | 204 No Content    | 404 Not Found    |
+| 7   | Lấy danh sách thẻ mượn của một sách           | GET    | `/books/{bookId}/loans`          | -                                  | 200 OK            | 404 Not Found    |
+| 8   | Tạo thẻ mượn mới (mượn sách)                  | POST   | `/loans`                         | -                                  | 201 Created       | 400 Bad Request  |
+| 9   | Trả sách (cập nhật ngày trả)                  | PATCH  | `/loans/{id}/return`             | -                                  | 200 OK            | 404 Not Found    |
+| 10  | Lấy danh sách tất cả thẻ mượn                  | GET    | `/loans`                         | `?borrowerName=...`                | 200 OK            | 400 Bad Request  |
 
-**Ví dụ sai:**
-- GET /api/getAllStudents
-- POST /api/createStudent
-
----
-
-### 2. Các phương thức HTTP
-
-| Method | Mục đích chính                  | Có body không? |
-|--------|----------------------------------|----------------|
-| GET    | Lấy thông tin tài nguyên         | Không          |
-| POST   | Tạo mới tài nguyên               | Có             |
-| PUT    | Cập nhật toàn bộ tài nguyên      | Có             |
-| PATCH  | Cập nhật một phần tài nguyên     | Có             |
-| DELETE | Xóa tài nguyên                   | Không          |
-
----
-
-### 3. Phân biệt PUT và PATCH
-
-Giả sử có sản phẩm:  
-`{ "id": 1, "name": "Bút bi", "price": 5000 }`
-
-- **PUT /products/1** với body `{ "name": "Bút mực" }`  
-  → Kết quả: `{ "id": 1, "name": "Bút mực", "price": null }`  
-  (Toàn bộ tài nguyên bị thay thế, các trường không gửi sẽ bị mất)
-
-- **PATCH /products/1** với body `{ "name": "Bút mực" }`  
-  → Kết quả: `{ "id": 1, "name": "Bút mực", "price": 5000 }`  
-  (Chỉ thay đổi trường name, các trường khác giữ nguyên)
-
-**Kết luận:** PUT là thay thế toàn bộ, PATCH là cập nhật một phần.
-
----
-
-### 4. Mã trạng thái HTTP
-
-| Mã  | Ý nghĩa                        | Tình huống ví dụ                     |
-|-----|--------------------------------|--------------------------------------|
-| 200 | OK                             | GET, PUT, PATCH thành công           |
-| 201 | Created                        | POST tạo mới thành công              |
-| 204 | No Content                     | DELETE thành công                    |
-| 400 | Bad Request                    | Dữ liệu gửi lên không hợp lệ         |
-| 404 | Not Found                      | Không tìm thấy tài nguyên            |
-| 500 | Internal Server Error          | Lỗi phía máy chủ                     |
+**Ghi chú:**
+- Sử dụng danh từ số nhiều cho resource (`books`, `loans`).
+- Hỗ trợ phân trang và lọc theo tác giả cho endpoint lấy danh sách sách.
+- Sử dụng sub-resource (`/books/{bookId}/loans`) để lấy thẻ mượn theo sách.
